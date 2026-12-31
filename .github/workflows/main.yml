@@ -1,0 +1,38 @@
+
+name: Build CustomTools JAR
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract source ZIP
+        run: |
+          mkdir source
+          unzip -q CustomTools-GitHub-Actions-Ready.zip -d source
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Build JAR
+        run: mvn -B clean package
+        working-directory: source
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: CustomTools-JAR
+          path: source/target/*.jar
+          if-no-files-found: error
